@@ -1,0 +1,34 @@
+table security
+	lineageTag: b1b2f64a-ffc3-4955-8f5d-296ab1c19f1b
+
+	column Column1
+		dataType: string
+		lineageTag: 3c5a850c-1e22-4437-afa3-48322540dc9c
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column2
+		dataType: string
+		lineageTag: c9b07c69-a517-4dc0-b966-603d3970e427
+		summarizeBy: none
+		sourceColumn: Column2
+
+		annotation SummarizationSetBy = Automatic
+
+	partition security = m
+		mode: import
+		queryGroup: 01_stage
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\csitd\Downloads\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "security", Kind = "Sheet"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column1", type text}, {"Column2", type text}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

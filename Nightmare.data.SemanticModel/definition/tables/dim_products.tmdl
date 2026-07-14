@@ -1,0 +1,95 @@
+table dim_products
+	lineageTag: 0e1c7e48-4d23-40b8-ae0e-9840ea26d533
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 765ee24b-71d9-4a9b-8d58-894c2397873d
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_code
+		dataType: string
+		lineageTag: cb0174e1-6154-4ece-b208-1820ca8a7a24
+		summarizeBy: none
+		sourceColumn: product_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 20338c5b-6880-4947-8243-b08a634b4567
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: fd89890b-a916-4307-9794-6b9fb2a2954f
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 217b91ba-b88b-4e73-917b-fe4ec8134881
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategory
+		dataType: string
+		lineageTag: 7960174b-a326-46b4-8e66-f9964ba9140b
+		summarizeBy: none
+		sourceColumn: subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		lineageTag: 80c5c779-8e3b-4e11-8dec-a3756ab763a2
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column primary_suppiler
+		dataType: string
+		lineageTag: b8b39a7c-a3c2-4285-89ac-6e9374b02205
+		summarizeBy: none
+		sourceColumn: primary_suppiler
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_products = m
+		mode: import
+		queryGroup: 02_Dimensions
+		source =
+				let
+				    Source = products,
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([ProductCode] <> "ELE-901" and [ProductCode] <> "HOM-902" and [ProductCode] <> "ZZZ-000")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"hash_key", "ProductDescription", "source_id"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"SubcategoryName"}, subcategories, {"subcategory"}, "subcategories", JoinKind.LeftOuter),
+				    #"Expanded subcategories" = Table.ExpandTableColumn(#"Merged Queries", "subcategories", {"category"}, {"subcategories.category"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Expanded subcategories",{"ProductCode", "ProductName", "Brand", "subcategories.category", "SubcategoryName", "UnitPrice", "PrimarySupplier"}),
+				    #"Added Index" = Table.AddIndexColumn(#"Reordered Columns", "Index", 0, 1, Int64.Type),
+				    #"Added Index1" = Table.AddIndexColumn(#"Added Index", "Index.1", 0, 1, Int64.Type),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Added Index1",{"Index", "Index.1"}),
+				    #"Added Index2" = Table.AddIndexColumn(#"Removed Columns1", "Index", 1, 1, Int64.Type),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Index2",{{"Index", "product_key"}}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Renamed Columns",{"product_key", "ProductCode", "ProductName", "Brand", "subcategories.category", "SubcategoryName", "UnitPrice", "PrimarySupplier"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Reordered Columns1",{{"ProductCode", "product_code"}, {"ProductName", "product_name"}, {"Brand", "brand"}, {"subcategories.category", "category"}, {"SubcategoryName", "subcategory"}, {"UnitPrice", "unit_price"}, {"PrimarySupplier", "primary_suppiler"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,42 @@
+table fact_sales_target
+	lineageTag: 7cd53ad0-0872-4d09-8fdc-e880d364c6cf
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f6e3a73b-a916-4fd1-a126-a043dd19c444
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variation
+			isDefault
+			relationship: 6d6e3697-a40d-4a57-82fa-4634e8e76899
+			defaultHierarchy: LocalDateTable_16a0f877-af31-40b6-9ec9-eb9c84b10d4f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column target_revenue
+		dataType: int64
+		formatString: 0
+		lineageTag: 6fc5162d-aed0-4aa3-afd1-b784cc811bd5
+		summarizeBy: sum
+		sourceColumn: target_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_sales_target = m
+		mode: import
+		queryGroup: 03_Facts
+		source =
+				let
+				    Source = sales_targets,
+				    #"Renamed Columns" = Table.RenameColumns(Source,{{"Period", "date"}, {"TargetRevenue", "target_revenue"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,144 @@
+table dim_customers
+	lineageTag: b608d586-492d-4cf0-aab0-d2432b0c9ac1
+
+	column customer_id
+		dataType: string
+		lineageTag: 58b1b625-b7c3-40ad-8d7d-9d31870dd642
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_name
+		dataType: string
+		lineageTag: 1b43cb82-fcae-4412-913e-2b15e75b11a8
+		summarizeBy: none
+		sourceColumn: customer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: 7fdfdc8f-7f34-4d81-afe7-96fb6aac9ea3
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_manager
+		dataType: string
+		lineageTag: 5d0086d5-fc2a-43f6-a720-352fc76c658b
+		summarizeBy: none
+		sourceColumn: account_manager
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_terms
+		dataType: string
+		lineageTag: 581aea4f-c56a-4198-9dd3-e0278f3e79b8
+		summarizeBy: none
+		sourceColumn: payment_terms
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_id
+		dataType: string
+		lineageTag: d9eda8f6-0a69-4fc1-b945-8b15b702a8f3
+		summarizeBy: none
+		sourceColumn: source_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_contacts
+		dataType: string
+		lineageTag: 36a630e8-f2c6-4007-8938-7006577ca4c4
+		summarizeBy: none
+		sourceColumn: customer_contacts
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_email
+		dataType: string
+		lineageTag: 1e58c2db-0a13-4ebf-b962-dd962bed68e9
+		summarizeBy: none
+		sourceColumn: customer_email
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_contant_is_primary
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 528d9357-643b-486a-9909-9948b7d6e10e
+		summarizeBy: none
+		sourceColumn: customer_contant_is_primary
+
+		annotation SummarizationSetBy = Automatic
+
+	column credit_limit_details
+		dataType: int64
+		formatString: 0
+		lineageTag: 397a9d0c-90d0-4d9a-916f-fd295fd62ed1
+		summarizeBy: sum
+		sourceColumn: credit_limit_details
+
+		annotation SummarizationSetBy = Automatic
+
+	column phone_number
+		dataType: string
+		lineageTag: b697665d-97e1-4bea-a3d4-3eaba44fff12
+		summarizeBy: none
+		sourceColumn: phone_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column street
+		dataType: string
+		lineageTag: 1fe46721-7d9a-4c03-aed3-29e13f8d4c31
+		summarizeBy: none
+		sourceColumn: street
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: a5746db7-9540-46f2-94db-a5203934e237
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 91a538cd-2e52-4055-9efd-7bbca85f684b
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customers = m
+		mode: import
+		queryGroup: 02_Dimensions
+		source =
+				let
+				    Source = CUST_MASTER,
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([CustomerID] <> 9999)),
+				    #"Merged Queries" = Table.NestedJoin(#"Filtered Rows", {"CustomerID"}, customer_contacts, {"CustomerID"}, "customer_contacts", JoinKind.LeftOuter),
+				    #"Expanded customer_contacts" = Table.ExpandTableColumn(#"Merged Queries", "customer_contacts", {"ContactName", "Email", "IsPrimary"}, {"customer_contacts.ContactName", "customer_contacts.Email", "customer_contacts.IsPrimary"}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Expanded customer_contacts", {"CustomerID"}, user_details, {"UserID"}, "user_details", JoinKind.LeftOuter),
+				    #"Expanded user_details" = Table.ExpandTableColumn(#"Merged Queries1", "user_details", {"CreditLimit", "Phone"}, {"user_details.CreditLimit", "user_details.Phone"}),
+				    #"Merged Queries2" = Table.NestedJoin(#"Expanded user_details", {"AddressID"}, Address, {"AddressID"}, "Address", JoinKind.LeftOuter),
+				    #"Expanded Address" = Table.ExpandTableColumn(#"Merged Queries2", "Address", {"Street", "CityName"}, {"Address.Street", "Address.CityName"}),
+				    #"Merged Queries3" = Table.NestedJoin(#"Expanded Address", {"Address.CityName"}, cities, {"CityName"}, "cities", JoinKind.LeftOuter),
+				    #"Expanded cities" = Table.ExpandTableColumn(#"Merged Queries3", "cities", {"RegionName"}, {"cities.RegionName"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded cities",{{"CustomerID", "customer_id"}, {"CustomerName", "customer_name"}, {"Segment", "segment"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{"AddressID"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns",{{"AccountManager", "account_manager"}, {"PaymentTerms", "payment_terms"}}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Renamed Columns1",{"hash_key"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Removed Columns1",{{"customer_contacts.ContactName", "customer_contacts"}, {"customer_contacts.Email", "customer_email"}, {"customer_contacts.IsPrimary", "customer_contant_is_primary"}, {"user_details.CreditLimit", "credit_limit_details"}, {"user_details.Phone", "phone_number"}, {"Address.Street", "street"}, {"Address.CityName", "city"}, {"cities.RegionName", "region"}})
+				in
+				    #"Renamed Columns2"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

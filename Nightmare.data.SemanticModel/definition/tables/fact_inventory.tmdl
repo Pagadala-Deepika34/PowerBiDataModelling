@@ -1,0 +1,62 @@
+table fact_inventory
+	lineageTag: 94ab121a-ec41-4e06-9374-ee8f1d8c9545
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 74584067-a1d6-4e52-a61e-4807156edefd
+		summarizeBy: none
+		sourceColumn: product_key
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ceb9d2b7-4fed-4c6f-94f6-55330e7e42ce
+		summarizeBy: none
+		sourceColumn: month
+
+		variation Variation
+			isDefault
+			relationship: ccd83830-6e50-4f90-8914-735f5a271721
+			defaultHierarchy: LocalDateTable_1fffe4ad-b170-4c8b-aa53-d9dd71fc76f2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column units
+		dataType: int64
+		formatString: 0
+		lineageTag: 04106866-cee3-4845-a2b8-093633bc460b
+		summarizeBy: sum
+		sourceColumn: units
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_inventory = m
+		mode: import
+		queryGroup: 03_Facts
+		source =
+				let
+				    Source = inventory,
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ProductName", type text}, {"2025-01", Int64.Type}, {"2025-02", Int64.Type}, {"2025-03", Int64.Type}, {"2025-04", Int64.Type}, {"2025-05", Int64.Type}, {"2025-06", Int64.Type}, {"2025-07", Int64.Type}, {"2025-08", Int64.Type}, {"2025-09", Int64.Type}, {"2025-10", Int64.Type}, {"2025-11", Int64.Type}, {"2025-12", Int64.Type}}),
+				    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Changed Type", {"ProductName"}, "Attribute", "Value"),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Unpivoted Columns",{{"Attribute", type date}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Value", "units"}, {"Attribute", "date"}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Renamed Columns", {"ProductName"}, dim_products, {"product_name"}, "dim_products", JoinKind.LeftOuter),
+				    #"Expanded dim_products" = Table.ExpandTableColumn(#"Merged Queries", "dim_products", {"product_key"}, {"dim_products.product_key"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Expanded dim_products",{"dim_products.product_key", "ProductName", "date", "units"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"ProductName"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns",{{"date", "month"}, {"dim_products.product_key", "product_key"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
