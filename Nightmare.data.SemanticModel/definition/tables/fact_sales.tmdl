@@ -68,17 +68,14 @@ table fact_sales
 
 	column order_date
 		dataType: dateTime
-		formatString: General Date
+		formatString: yyyy-mm-dd
 		lineageTag: 9d6e33a2-d59d-48ff-9c92-68ce2d4344b4
 		summarizeBy: none
 		sourceColumn: order_date
 
-		variation Variation
-			isDefault
-			relationship: 5babf456-c227-43ed-a997-f515f7ad5e9a
-			defaultHierarchy: LocalDateTable_faa0caf8-d873-4e87-b1d9-502502377b6b.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
 	column product_key
 		dataType: int64

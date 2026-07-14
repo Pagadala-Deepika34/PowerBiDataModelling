@@ -110,7 +110,7 @@ table LocalDateTable_d57745d6-821e-43ee-bf0a-bba9daf633ca
 
 	partition LocalDateTable_d57745d6-821e-43ee-bf0a-bba9daf633ca = calculated
 		mode: import
-		source = Calendar(Date(Year(MIN('fact_order_process'[shipments.ShipDate])), 1, 1), Date(Year(MAX('fact_order_process'[shipments.ShipDate])), 12, 31))
+		source = Calendar(Date(Year(MIN('fact_order_process'[ship_date])), 1, 1), Date(Year(MAX('fact_order_process'[ship_date])), 12, 31))
 
 	annotation __PBI_LocalDateTable = true
 

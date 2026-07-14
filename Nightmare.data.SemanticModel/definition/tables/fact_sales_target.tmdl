@@ -8,11 +8,6 @@ table fact_sales_target
 		summarizeBy: none
 		sourceColumn: date
 
-		variation Variation
-			isDefault
-			relationship: 6d6e3697-a40d-4a57-82fa-4634e8e76899
-			defaultHierarchy: LocalDateTable_16a0f877-af31-40b6-9ec9-eb9c84b10d4f.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date

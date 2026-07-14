@@ -14,19 +14,16 @@ table fact_inventory
 
 	column month
 		dataType: dateTime
-		formatString: Long Date
+		formatString: yyyy-mm-dd
 		lineageTag: ceb9d2b7-4fed-4c6f-94f6-55330e7e42ce
 		summarizeBy: none
 		sourceColumn: month
 
-		variation Variation
-			isDefault
-			relationship: ccd83830-6e50-4f90-8914-735f5a271721
-			defaultHierarchy: LocalDateTable_1fffe4ad-b170-4c8b-aa53-d9dd71fc76f2.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
 	column units
 		dataType: int64

@@ -1,11 +1,11 @@
 table fact_order_process
 	lineageTag: 7779e330-7de5-465c-b74a-2d78210913a4
 
-	column OrderID
+	column order_id
 		dataType: string
 		lineageTag: 280ce794-5131-4603-9552-456549d82d98
 		summarizeBy: none
-		sourceColumn: OrderID
+		sourceColumn: order_id
 
 		annotation SummarizationSetBy = Automatic
 
@@ -25,26 +25,23 @@ table fact_order_process
 
 		annotation SummarizationSetBy = Automatic
 
-	column OrderDate
+	column order_date
 		dataType: dateTime
-		formatString: General Date
+		formatString: yyyy-mm-dd
 		lineageTag: b6fcd29c-ba72-47d1-8d7a-cd6ee63de956
 		summarizeBy: none
-		sourceColumn: OrderDate
-
-		variation Variation
-			isDefault
-			relationship: 1e9f8ebf-9543-48fd-8abe-ac7885d371b1
-			defaultHierarchy: LocalDateTable_fdad1233-2bdb-4434-9ac0-37f7781faf41.'Date Hierarchy'
+		sourceColumn: order_date
 
 		annotation SummarizationSetBy = Automatic
 
-	column 'shipments.ShipDate'
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column ship_date
 		dataType: dateTime
-		formatString: Long Date
+		formatString: yyyy-mm-dd
 		lineageTag: ab6ca091-6a06-4032-be2f-92e61300d2c8
 		summarizeBy: none
-		sourceColumn: shipments.ShipDate
+		sourceColumn: ship_date
 
 		variation Variation
 			isDefault
@@ -55,12 +52,14 @@ table fact_order_process
 
 		annotation UnderlyingDateTimeDataType = Date
 
-	column 'shipments.DeliveryDate'
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column delivery_date
 		dataType: dateTime
-		formatString: Long Date
+		formatString: yyyy-mm-dd
 		lineageTag: a5ccd791-395c-46d6-8db0-a0546a304167
 		summarizeBy: none
-		sourceColumn: shipments.DeliveryDate
+		sourceColumn: delivery_date
 
 		variation Variation
 			isDefault
@@ -71,12 +70,14 @@ table fact_order_process
 
 		annotation UnderlyingDateTimeDataType = Date
 
-	column 'INVOICES.InvoiceDate'
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column invoice_date
 		dataType: dateTime
-		formatString: Long Date
+		formatString: yyyy-mm-dd
 		lineageTag: e1aa4805-d007-4ffc-8716-7eee72d376c7
 		summarizeBy: none
-		sourceColumn: INVOICES.InvoiceDate
+		sourceColumn: invoice_date
 
 		variation Variation
 			isDefault
@@ -87,12 +88,14 @@ table fact_order_process
 
 		annotation UnderlyingDateTimeDataType = Date
 
-	column 'payments.PayDate'
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column pay_date
 		dataType: dateTime
-		formatString: Long Date
+		formatString: yyyy-mm-dd
 		lineageTag: abaa0df1-dc2a-4794-b8c2-5e1e5ce4795f
 		summarizeBy: none
-		sourceColumn: payments.PayDate
+		sourceColumn: pay_date
 
 		variation Variation
 			isDefault
@@ -102,6 +105,15 @@ table fact_order_process
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column order_pay_process = DATEDIFF(fact_order_process[order_date],fact_order_process[pay_date], DAY)
+		formatString: 0
+		lineageTag: 9b5f8cc2-6e9e-4110-9332-bbff0eebc659
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
 
 	partition fact_order_process = m
 		mode: import
@@ -120,7 +132,7 @@ table fact_order_process
 				    #"Merged Queries3" = Table.NestedJoin(#"Expanded INVOICES2", {"INVOICES.InvoiceID"}, payments, {"InvoiceID"}, "payments", JoinKind.LeftOuter),
 				    #"Expanded payments" = Table.ExpandTableColumn(#"Merged Queries3", "payments", {"PayDate"}, {"payments.PayDate"}),
 				    #"Removed Columns1" = Table.RemoveColumns(#"Expanded payments",{"INVOICES.InvoiceID"}),
-				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns1",{{"dim_customers.customer_id", "customer_id"}, {"CustomerName", "customer_name"}})
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns1",{{"dim_customers.customer_id", "customer_id"}, {"CustomerName", "customer_name"}, {"OrderID", "order_id"}, {"OrderDate", "order_date"}, {"shipments.ShipDate", "ship_date"}, {"shipments.DeliveryDate", "delivery_date"}, {"INVOICES.InvoiceDate", "invoice_date"}, {"payments.PayDate", "pay_date"}})
 				in
 				    #"Renamed Columns"
 

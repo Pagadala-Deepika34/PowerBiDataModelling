@@ -12,19 +12,16 @@ table fact_campaign_spend
 
 	column date
 		dataType: dateTime
-		formatString: Long Date
+		formatString: yyyy-mm-dd
 		lineageTag: eda3c7a0-69a2-4310-8604-f6aa7f0b9fe8
 		summarizeBy: none
 		sourceColumn: date
 
-		variation Variation
-			isDefault
-			relationship: a7b01842-05f9-4d5b-bdd5-bb312e9097ce
-			defaultHierarchy: LocalDateTable_585d1ba9-8d19-4b10-9f49-5b392c3b0c9a.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
 	column impressions
 		dataType: int64

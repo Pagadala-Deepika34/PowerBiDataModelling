@@ -1,32 +1,35 @@
 table security
 	lineageTag: b1b2f64a-ffc3-4955-8f5d-296ab1c19f1b
 
-	column Column1
+	column user_email
 		dataType: string
-		lineageTag: 3c5a850c-1e22-4437-afa3-48322540dc9c
+		lineageTag: 3cb7bf47-1a3f-4c3f-98c7-1cc73e682acd
 		summarizeBy: none
-		sourceColumn: Column1
+		sourceColumn: user_email
 
 		annotation SummarizationSetBy = Automatic
 
-	column Column2
+	column region
 		dataType: string
-		lineageTag: c9b07c69-a517-4dc0-b966-603d3970e427
+		lineageTag: de6208c0-c747-4a83-90f9-63a1a3883320
 		summarizeBy: none
-		sourceColumn: Column2
+		sourceColumn: region
 
 		annotation SummarizationSetBy = Automatic
 
 	partition security = m
 		mode: import
-		queryGroup: 01_stage
+		queryGroup: 04_support
 		source =
 				let
 				  Source = Excel.Workbook(File.Contents("C:\Users\csitd\Downloads\powerbi-ultimate-course\powerbi-ultimate-course\project_nightmare_datamodel\dataset.xlsx"), null, true),
 				  #"Navigation 1" = Source{[Item = "security", Kind = "Sheet"]}[Data],
-				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column1", type text}, {"Column2", type text}}, "en-US")
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column1", type text}, {"Column2", type text}}, "en-US"),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Changed column type", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"UserEmail", type text}, {"Region", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"UserEmail", "user_email"}, {"Region", "region"}})
 				in
-				  #"Changed column type"
+				  #"Renamed Columns"
 
 	annotation PBI_ResultType = Table
 

@@ -34,24 +34,24 @@ ref table dim_customers
 ref table dim_products
 ref table dim_order_flags
 ref table fact_sales
-ref table LocalDateTable_faa0caf8-d873-4e87-b1d9-502502377b6b
 ref table dim_geo
 ref table fact_inventory
-ref table LocalDateTable_1fffe4ad-b170-4c8b-aa53-d9dd71fc76f2
 ref table dim_campaign
 ref table LocalDateTable_51ec9fb4-be1e-4700-9b1f-e9c2ad449ba1
 ref table LocalDateTable_d4da8142-53ed-4236-b310-268c1ea19b81
 ref table fact_campaign_spend
-ref table LocalDateTable_585d1ba9-8d19-4b10-9f49-5b392c3b0c9a
 ref table fact_promotion_coverage
 ref table fact_order_process
-ref table LocalDateTable_fdad1233-2bdb-4434-9ac0-37f7781faf41
 ref table LocalDateTable_d57745d6-821e-43ee-bf0a-bba9daf633ca
 ref table LocalDateTable_d884277f-fd60-4544-878c-2dce5e1fab85
 ref table LocalDateTable_5341793e-ae6f-47ef-80b5-15dd80d6b944
 ref table LocalDateTable_7be07cee-5a8d-4708-9e93-9576079ee8e7
 ref table fact_sales_target
-ref table LocalDateTable_16a0f877-af31-40b6-9ec9-eb9c84b10d4f
+ref table dim_date
+ref table LocalDateTable_991bae86-ecaa-4999-aabc-f0c5b995a6b4
+ref table _measure
+
+ref role 'Regional Access'
 
 ref cultureInfo en-US
 

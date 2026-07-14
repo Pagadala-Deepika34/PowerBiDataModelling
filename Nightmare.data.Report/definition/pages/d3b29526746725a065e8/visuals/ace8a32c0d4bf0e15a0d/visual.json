@@ -1,0 +1,73 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "ace8a32c0d4bf0e15a0d",
+  "position": {
+    "x": 1026.1496228286696,
+    "y": 207.87561420101966,
+    "z": 5,
+    "height": 96.378693856836378,
+    "width": 202.20627926826458
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measure"
+                    }
+                  },
+                  "Property": "avg_oder_to_pay"
+                }
+              },
+              "queryRef": "_measure.avg_oder_to_pay",
+              "nativeQueryRef": "avg_oder_to_pay"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_measure"
+                  }
+                },
+                "Property": "avg_oder_to_pay"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "d9b5a83ee9186cc3b874",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_measure"
+              }
+            },
+            "Property": "avg_oder_to_pay"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}
